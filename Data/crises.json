@@ -1,0 +1,397 @@
+{
+  "crises": [
+    {
+      "id": "IndependenceMovement",
+      "title": "Independence movement in {Country}",
+      "scope": "Member",
+      "weight": 3,
+      "deadlineDays": 18,
+      "conditions": { "minUnrest": 45, "memberCountMin": 2 },
+      "text": "Mass rallies in {Country} demand independence. Local officials are wavering, foreign broadcasters are amplifying the protests and security chiefs want instructions.",
+      "options": [
+        { "label": "Negotiate autonomy", "description": "Offer local self-government, language rights and budget transfers.", "effects": { "influencePoints": -6, "unrest": -28, "elite": -4, "approval": 2, "treasuryPct": -0.05 } },
+        { "label": "Deploy interior troops", "description": "Restore order before the movement spreads.", "contest": "stability", "chance": 0.55, "success": { "unrest": -32, "countryStability": 6, "approval": -3, "tension": 3 }, "failure": { "unrest": 20, "countryStability": -10, "approval": -7, "tension": 6 } },
+        { "label": "Allow a referendum", "description": "Let the voters decide. Victory would settle the question; defeat means secession.", "contest": "approval", "chance": 0.45, "success": { "unrest": -45, "approval": 4, "influencePoints": 5 }, "failure": { "secede": true, "approval": -5, "elite": -8 } },
+        { "label": "Ignore the protests", "description": "Wait for the movement to lose momentum.", "isDefault": true, "effects": { "unrest": 15, "countryStability": -5, "stability": -2 } }
+      ]
+    },
+    {
+      "id": "GeneralStrike",
+      "title": "General strike across {Power}",
+      "scope": "Domestic",
+      "weight": 3,
+      "deadlineDays": 14,
+      "conditions": { "maxApproval": 46 },
+      "text": "Transport, energy and public-sector unions have walked out over pay and prices. Factories are idle and the opposition is joining the picket lines.",
+      "options": [
+        { "label": "Concede pay rises", "description": "End the strike quickly at the cost of inflation and borrowing.", "effects": { "approval": 6, "treasuryPct": -0.3, "inflationTemp": 1.2, "elite": -2 } },
+        { "label": "Hold firm", "description": "Wait out the unions while keeping essential services running.", "contest": "stability", "chance": 0.5, "success": { "elite": 5, "approval": -2, "growthTemp": -0.2 }, "failure": { "approval": -7, "stability": -6, "growthTemp": -0.8 } },
+        { "label": "Emergency powers", "description": "Requisition transport and ban picketing.", "effects": { "stability": 5, "approval": -8, "elite": 4, "growthTemp": -0.3 } }
+      ],
+      "defaultOption": 1
+    },
+    {
+      "id": "CurrencyRun",
+      "title": "Run on the {Power} currency",
+      "scope": "Domestic",
+      "weight": 3,
+      "deadlineDays": 10,
+      "conditions": { "minInflationOrDebt": true },
+      "text": "Investors are fleeing government bonds. The central bank says reserves will last days, not weeks, unless the government acts.",
+      "options": [
+        { "label": "Raise interest rates sharply", "description": "Defend the currency and accept a recession.", "effects": { "growthTemp": -1.4, "inflationTemp": -2.5, "approval": -4, "elite": 2 } },
+        { "label": "Seek emergency partner loans", "description": "Spend diplomatic capital to secure financing.", "effects": { "influencePoints": -10, "treasuryPct": 2.0, "approval": -1 } },
+        { "label": "Print money", "description": "Monetise the debt and hope confidence returns.", "effects": { "treasuryPct": 1.5, "inflationTemp": 3.5, "approval": 1, "elite": -3 } }
+      ],
+      "defaultOption": 2
+    },
+    {
+      "id": "CoupPlot",
+      "title": "Generals plotting in {Capital}",
+      "scope": "Domestic",
+      "weight": 4,
+      "deadlineDays": 12,
+      "conditions": { "maxElite": 36 },
+      "text": "Security services report that senior commanders and disaffected officials are discussing removing the government.",
+      "options": [
+        { "label": "Purge the plotters", "description": "Arrest the ringleaders before they move.", "contest": "stability", "chance": 0.6, "success": { "elite": 6, "readiness": -12, "stability": 3 }, "failure": { "coup": true } },
+        { "label": "Buy their loyalty", "description": "Promotions, contracts and a larger defence budget.", "effects": { "treasuryPct": -0.4, "elite": 12, "approval": -2 } },
+        { "label": "Take no action", "description": "The reports may be exaggerated.", "isDefault": true, "contest": "elite", "chance": 0.45, "success": { "elite": 2 }, "failure": { "coup": true } }
+      ]
+    },
+    {
+      "id": "Dissidents",
+      "title": "Dissident movement gains momentum",
+      "scope": "Domestic",
+      "weight": 2,
+      "deadlineDays": 16,
+      "conditions": { "government": "OneParty", "maxApproval": 52 },
+      "text": "A network of writers, students and reformist officials is circulating demands for free elections. Copies are spreading faster than censors can remove them.",
+      "options": [
+        { "label": "Tolerate the debate", "description": "Allow limited criticism to defuse anger.", "effects": { "approval": 4, "stability": -4, "elite": -4 } },
+        { "label": "Arrest the leaders", "description": "Silence the movement and absorb international criticism.", "effects": { "stability": 5, "approval": -5, "influencePoints": -4 } },
+        { "label": "Open a reform dialogue", "description": "Co-opt moderates while isolating radicals.", "contest": "stability", "chance": 0.5, "success": { "approval": 7, "stability": 2 }, "failure": { "approval": -3, "stability": -7, "elite": -4 } }
+      ],
+      "defaultOption": 1
+    },
+    {
+      "id": "ResearchBreakthrough",
+      "title": "Breakthrough at a national laboratory",
+      "scope": "Domestic",
+      "weight": 2,
+      "deadlineDays": 20,
+      "conditions": { "minScience": 11 },
+      "text": "Researchers have achieved an unexpected advance. Ministers disagree on whether it should be shared, classified or commercialised.",
+      "options": [
+        { "label": "Publish openly", "description": "Earn international prestige and goodwill.", "effects": { "influencePoints": 8, "approval": 2 } },
+        { "label": "Classify it", "description": "Feed the result into strategic programmes.", "effects": { "research": 30, "elite": 2 } },
+        { "label": "Commercialise", "description": "License the discovery to national industry.", "effects": { "growthTemp": 0.45, "treasuryPct": 0.05 } }
+      ],
+      "defaultOption": 1
+    },
+    {
+      "id": "SpyRing",
+      "title": "{Rival} spy ring uncovered",
+      "scope": "Rival",
+      "weight": 2,
+      "deadlineDays": 14,
+      "conditions": {},
+      "text": "Counter-intelligence has identified a {Rival} network inside ministries and defence firms. The press has not yet learned of it.",
+      "options": [
+        { "label": "Expel their diplomats", "description": "Publicly expose the network.", "effects": { "approval": 3, "tension": 4, "rivalInfluencePoints": -4 } },
+        { "label": "Turn them as double agents", "description": "Feed false information and harvest theirs.", "contest": "covert", "chance": 0.5, "success": { "research": 18, "influencePoints": 5 }, "failure": { "approval": -5, "tension": 2 } },
+        { "label": "Arrange a quiet exchange", "description": "Trade the agents for leverage behind closed doors.", "effects": { "influencePoints": 4, "elite": -2 } }
+      ],
+      "defaultOption": 0
+    },
+    {
+      "id": "Defector",
+      "title": "{Rival} scientist seeks asylum",
+      "scope": "Rival",
+      "weight": 2,
+      "deadlineDays": 8,
+      "conditions": {},
+      "text": "A senior {Rival} weapons scientist has walked into an embassy asking for asylum and offering documents.",
+      "options": [
+        { "label": "Grant asylum", "description": "Take the scientist and the documents.", "effects": { "research": 25, "tension": 4, "approval": 2 } },
+        { "label": "Return the scientist", "description": "Signal restraint and bank goodwill.", "effects": { "influencePoints": 5, "tension": -3, "approval": -2 } },
+        { "label": "Use them as a bargaining chip", "description": "Negotiate a private concession.", "effects": { "influencePoints": 3, "rivalInfluencePoints": -3 } }
+      ],
+      "defaultOption": 1
+    },
+    {
+      "id": "IncidentAtSea",
+      "title": "Naval incident with {Rival}",
+      "scope": "Rival",
+      "weight": 3,
+      "deadlineDays": 7,
+      "conditions": { "minTension": 25 },
+      "text": "A {Rival} destroyer and one of our patrol ships collided near {Country}. Both sides accuse the other, and crews are at action stations.",
+      "options": [
+        { "label": "Escalate with an escort group", "description": "Show that we will not be pushed out.", "contest": "military", "chance": 0.5, "success": { "approval": 5, "influence": 6, "rivalInfluence": -6, "tension": 6 }, "failure": { "approval": -6, "influence": -6, "tension": 12 } },
+        { "label": "Demand an apology", "description": "Use diplomatic pressure without moving ships.", "effects": { "influencePoints": -4, "tension": 2, "approval": 1 } },
+        { "label": "Use the hotline", "description": "Agree mutual withdrawal and an investigation.", "isDefault": true, "effects": { "tension": -6, "approval": -2, "elite": -2 } }
+      ]
+    },
+    {
+      "id": "RivalDeployment",
+      "title": "{Rival} deploys forces to {Country}",
+      "scope": "Rival",
+      "weight": 4,
+      "deadlineDays": 12,
+      "conditions": { "contestedCountry": true },
+      "text": "{Rival} is sending aircraft, advisers and air-defence units to {Country}, where we have important interests.",
+      "options": [
+        { "label": "Counter-deploy", "description": "Send our own forces and challenge the move.", "contest": "military", "chance": 0.5, "success": { "influence": 8, "rivalInfluence": -16, "tension": 7, "readiness": -4 }, "failure": { "influence": -10, "tension": 10, "approval": -4 } },
+        { "label": "Lodge a protest and offer aid", "description": "Compete with money and diplomacy.", "effects": { "influencePoints": -4, "treasuryPct": -0.05, "influence": 5, "rivalInfluence": -4 } },
+        { "label": "Accept the deployment", "description": "Avoid a confrontation.", "isDefault": true, "effects": { "influence": -9, "rivalInfluence": 8, "tension": -2, "elite": -2 } }
+      ]
+    },
+    {
+      "id": "NuclearAlert",
+      "title": "{Rival} raises nuclear alert",
+      "scope": "Rival",
+      "weight": 4,
+      "deadlineDays": 6,
+      "conditions": { "minTension": 62, "rivalNuclear": true },
+      "text": "Strategic bombers are dispersing and missile submarines have left port. {Rival} says it is responding to our provocations.",
+      "options": [
+        { "label": "Match their alert", "description": "Raise readiness and test their nerve.", "contest": "military", "chance": 0.45, "success": { "approval": 4, "rivalInfluencePoints": -10, "tension": 5, "readiness": 10 }, "failure": { "tension": 18, "approval": -4 } },
+        { "label": "Open emergency talks", "description": "Use hotlines and intermediaries.", "effects": { "influencePoints": -6, "tension": -12, "elite": -2 } },
+        { "label": "Stand down publicly", "description": "Lower our own readiness to remove any doubt.", "isDefault": true, "effects": { "tension": -18, "approval": -5, "elite": -7, "readiness": -12 } }
+      ]
+    },
+    {
+      "id": "ClientCoup",
+      "title": "Coup in {Country}",
+      "scope": "Country",
+      "weight": 3,
+      "deadlineDays": 10,
+      "conditions": { "minInfluence": 28, "maxCountryStability": 42 },
+      "text": "Army officers in {Country} have seized the broadcasting centre. The civilian government has asked friendly states for help.",
+      "options": [
+        { "label": "Back the junta", "description": "Recognise the officers and secure a reliable partner.", "effects": { "influence": 14, "countryStability": 5, "approval": -2, "tension": 2 } },
+        { "label": "Back the civilian government", "description": "Fund resistance and press for restoration.", "contest": "influence", "chance": 0.5, "success": { "influence": 12, "unrest": -10, "approval": 2 }, "failure": { "influence": -15, "countryStability": -8 } },
+        { "label": "Stay out", "description": "Avoid entanglement.", "isDefault": true, "effects": { "influence": -6 } }
+      ]
+    },
+    {
+      "id": "AllianceRequest",
+      "title": "{Country} requests a defence pact",
+      "scope": "Country",
+      "weight": 2,
+      "deadlineDays": 20,
+      "conditions": { "minInfluence": 52 },
+      "text": "The government of {Country} wants a formal security guarantee. It would anchor them to us, but could draw us into regional quarrels.",
+      "options": [
+        { "label": "Sign the pact", "description": "Guarantee their security.", "effects": { "influence": 16, "tension": 3, "readiness": -3 } },
+        { "label": "Offer weapons only", "description": "Sell equipment without a guarantee.", "effects": { "influence": 6, "treasuryPct": 0.03, "tension": 1 } },
+        { "label": "Decline", "description": "Keep our freedom of action.", "isDefault": true, "effects": { "influence": -7 } }
+      ]
+    },
+    {
+      "id": "Disaster",
+      "title": "Disaster strikes {Country}",
+      "scope": "Country",
+      "weight": 2,
+      "deadlineDays": 8,
+      "conditions": { "minInfluence": 18 },
+      "text": "Floods and crop failure have displaced millions in {Country}. Other powers are already preparing aid convoys.",
+      "options": [
+        { "label": "Major relief operation", "description": "Send money, aircraft and medical teams.", "effects": { "treasuryPct": -0.06, "influence": 11, "countryStability": 4, "approval": 1 } },
+        { "label": "Token assistance", "description": "Send a modest contribution.", "effects": { "treasuryPct": -0.01, "influence": 3 } },
+        { "label": "Decline", "description": "Domestic needs come first.", "isDefault": true, "effects": { "influence": -5 } }
+      ]
+    },
+    {
+      "id": "EnergyShock",
+      "title": "Global energy shock",
+      "scope": "Domestic",
+      "weight": 1,
+      "deadlineDays": 12,
+      "conditions": {},
+      "text": "Attacks on Gulf shipping have sent oil and gas prices soaring. Fuel queues are forming and industry is warning of shutdowns.",
+      "options": [
+        { "label": "Release strategic reserves", "description": "Buy time while markets calm down.", "effects": { "treasuryPct": -0.15, "inflationTemp": -0.8, "approval": 2 } },
+        { "label": "Impose price controls", "description": "Protect consumers and absorb shortages.", "effects": { "inflationTemp": -1.3, "growthTemp": -0.5, "elite": -2 } },
+        { "label": "Let markets adjust", "description": "Avoid distortions and accept pain.", "isDefault": true, "effects": { "inflationTemp": 2.2, "growthTemp": -0.4, "approval": -3 } }
+      ]
+    },
+    {
+      "id": "ReactorAccident",
+      "title": "Reactor accident at {Capital} grid plant",
+      "scope": "Domestic",
+      "weight": 1,
+      "deadlineDays": 6,
+      "conditions": { "trait": "NuclearPower" },
+      "text": "A cooling failure has caused a radioactive release. Engineers say it can be contained, but local officials are panicking.",
+      "options": [
+        { "label": "Full transparency", "description": "Evacuate, publish data and invite inspectors.", "effects": { "approval": -2, "influencePoints": 5, "treasuryPct": -0.05 } },
+        { "label": "Cover it up", "description": "Keep the incident secret.", "chance": 0.6, "success": { "elite": 2 }, "failure": { "approval": -12, "stability": -6, "influencePoints": -8 } },
+        { "label": "Blame foreign sabotage", "description": "Rally the public and deflect criticism.", "isDefault": true, "effects": { "approval": 2, "tension": 5, "influencePoints": -3 } }
+      ]
+    },
+    {
+      "id": "RefugeeWave",
+      "title": "Refugee wave from {Country}",
+      "scope": "Country",
+      "weight": 2,
+      "deadlineDays": 12,
+      "conditions": { "minInfluence": 10, "maxCountryStability": 35 },
+      "text": "Fighting in {Country} has driven hundreds of thousands towards our borders and those of our partners.",
+      "options": [
+        { "label": "Open the borders", "description": "Take refugees and lead an international response.", "effects": { "approval": -4, "growthTemp": 0.15, "influence": 8, "influencePoints": 5 } },
+        { "label": "Fund camps in the region", "description": "Pay neighbours to host refugees.", "effects": { "treasuryPct": -0.05, "influence": 5, "approval": 1 } },
+        { "label": "Close the borders", "description": "Prioritise domestic opinion.", "isDefault": true, "effects": { "approval": 3, "influence": -6, "influencePoints": -3 } }
+      ]
+    },
+    {
+      "id": "CyberAttack", "title": "Cyber attack traced to {Rival}", "scope": "Rival", "weight": 3, "deadlineDays": 10, "conditions": {},
+      "text": "Banks, railways and a power grid operator in {Power} were crippled by malware overnight. Our analysts are confident the trail leads to {Rival} intelligence.",
+      "options": [
+        { "label": "Hack back", "description": "Hit their networks harder than they hit ours.", "contest": "covert", "chance": 0.55, "success": { "approval": 4, "rivalInfluencePoints": -6, "tension": 3 }, "failure": { "approval": -4, "tension": 6, "growthTemp": -0.2 } },
+        { "label": "Harden our networks", "description": "A crash programme to secure critical infrastructure.", "isDefault": true, "effects": { "treasuryPct": -0.15, "research": 8, "approval": -1 } },
+        { "label": "Name and shame", "description": "Publish the evidence and rally allies.", "effects": { "approval": 2, "tension": 2, "influencePoints": 3 } }
+      ]
+    },
+    {
+      "id": "Pandemic", "title": "New virus spreading in {Power}", "scope": "Domestic", "weight": 1, "deadlineDays": 21, "conditions": {},
+      "text": "Hospitals in {Capital} report a fast-spreading respiratory illness. Health officials warn that cases are doubling every week.",
+      "options": [
+        { "label": "Lock down the cities", "description": "Close schools, offices and borders until it is under control.", "effects": { "growthTemp": -1.2, "approval": 3, "stability": 2, "treasuryPct": -0.3 } },
+        { "label": "Targeted measures", "description": "Testing, masks and protection for the vulnerable.", "isDefault": true, "contest": "stability", "chance": 0.55, "success": { "growthTemp": -0.3, "approval": 2 }, "failure": { "growthTemp": -0.8, "approval": -6, "stability": -3 } },
+        { "label": "Keep the country open", "description": "Protect the economy and hope it burns out.", "contest": "stability", "chance": 0.35, "success": { "approval": 1, "elite": 3 }, "failure": { "approval": -10, "stability": -6, "growthTemp": -1.0 } }
+      ]
+    },
+    {
+      "id": "MarketCrash", "title": "Stock market crash in {Capital}", "scope": "Domestic", "weight": 2, "deadlineDays": 7, "conditions": {},
+      "text": "Share prices have fallen by a quarter in three days. Two large banks are rumoured to be insolvent and savers are queuing at branches.",
+      "options": [
+        { "label": "Bail out the banks", "description": "Guarantee deposits and recapitalise with public money.", "effects": { "treasuryPct": -1.2, "elite": 4, "approval": -3, "growthTemp": -0.2 } },
+        { "label": "Central bank rescue", "description": "Cut rates and print money to flood the markets.", "isDefault": true, "effects": { "inflationTemp": 1.5, "growthTemp": -0.4 } },
+        { "label": "Let them fail", "description": "Moral hazard is worse than a recession.", "effects": { "growthTemp": -1.5, "approval": -5, "elite": -6, "treasuryPct": 0.2 } }
+      ]
+    },
+    {
+      "id": "SatelliteIncident", "title": "{Rival} destroys a satellite in orbit", "scope": "Rival", "weight": 2, "deadlineDays": 14, "conditions": { "minScience": 8 },
+      "text": "{Rival} has tested an anti-satellite missile, scattering debris across the orbits our weather, navigation and spy satellites depend on.",
+      "options": [
+        { "label": "Conduct our own test", "description": "Show we can do the same to them.", "effects": { "tension": 5, "research": 10, "elite": 3, "approval": 2 } },
+        { "label": "Protest at the United Nations", "description": "Rally world opinion against weapons in space.", "isDefault": true, "effects": { "influencePoints": -3, "tension": -1, "approval": 1 } },
+        { "label": "Propose a space treaty", "description": "Offer a ban on anti-satellite weapons.", "contest": "approval", "chance": 0.5, "success": { "tension": -7, "influencePoints": 5 }, "failure": { "approval": -3, "elite": -3 } }
+      ]
+    },
+    {
+      "id": "BorderClash", "title": "Border clash with {Rival} forces", "scope": "Rival", "weight": 2, "deadlineDays": 5, "conditions": { "minTension": 40 },
+      "text": "Soldiers have been killed in an exchange of fire on a disputed frontier. {Rival} is moving armour up to the line and demanding we withdraw.",
+      "options": [
+        { "label": "Reinforce and hold", "description": "Move our own divisions forward.", "contest": "military", "chance": 0.5, "success": { "approval": 5, "elite": 4, "tension": 4 }, "failure": { "approval": -6, "elite": -3, "tension": 9, "readiness": -5 } },
+        { "label": "Negotiate a ceasefire", "description": "Agree a buffer zone through intermediaries.", "isDefault": true, "effects": { "tension": -5, "elite": -4, "approval": -1 } },
+        { "label": "Quietly pull back", "description": "Avoid escalation at the cost of face.", "effects": { "tension": -8, "approval": -5, "elite": -6 } }
+      ]
+    },
+    {
+      "id": "TerrorAttack", "title": "Bombing in {Capital}", "scope": "Domestic", "weight": 2, "deadlineDays": 10, "conditions": {},
+      "text": "A bomb has exploded at a crowded station in {Capital}, killing dozens. A previously unknown group has claimed responsibility.",
+      "options": [
+        { "label": "Sweeping security crackdown", "description": "Mass arrests, checkpoints and new surveillance powers.", "effects": { "stability": 4, "elite": 3, "approval": -2, "treasuryPct": -0.1 } },
+        { "label": "Targeted investigation", "description": "Let the police and intelligence services do their job.", "isDefault": true, "contest": "covert", "chance": 0.55, "success": { "approval": 5, "stability": 2 }, "failure": { "approval": -4, "stability": -3 } },
+        { "label": "Call for national unity", "description": "Visit the victims and appeal for calm.", "effects": { "approval": 3, "elite": -2 } }
+      ]
+    },
+    {
+      "id": "CorruptionScandal", "title": "Corruption scandal engulfs ministers", "scope": "Domestic", "weight": 3, "deadlineDays": 14, "conditions": {},
+      "text": "Leaked documents show senior ministers in {Power} took kickbacks on state contracts. The story is spreading fast.",
+      "options": [
+        { "label": "Sack the ministers", "description": "Sacrifice them to protect the government.", "effects": { "approval": 3, "elite": -5 } },
+        { "label": "Cover it up", "description": "Suppress the documents and discredit the source.", "contest": "covert", "chance": 0.5, "success": { "elite": 3 }, "failure": { "approval": -9, "stability": -5, "elite": -2 } },
+        { "label": "Independent inquiry", "description": "Let a judge investigate, however long it takes.", "isDefault": true, "effects": { "approval": 1, "stability": -2, "influencePoints": -3 } }
+      ]
+    },
+    {
+      "id": "StudentProtests", "title": "Students occupy universities", "scope": "Domestic", "weight": 2, "deadlineDays": 10, "conditions": { "maxApproval": 55 },
+      "text": "Tens of thousands of students have occupied campuses across {Power}, demanding free speech, jobs and an end to military spending.",
+      "options": [
+        { "label": "Open a dialogue", "description": "Meet the student leaders and promise reforms.", "isDefault": true, "effects": { "approval": 3, "elite": -3 } },
+        { "label": "Clear the campuses", "description": "Send in riot police.", "contest": "stability", "chance": 0.5, "success": { "elite": 4, "stability": 2, "approval": -3 }, "failure": { "approval": -8, "stability": -5 } },
+        { "label": "Buy them off", "description": "Grants, cheaper housing and youth jobs.", "effects": { "treasuryPct": -0.2, "approval": 4 } }
+      ]
+    },
+    {
+      "id": "HarvestFailure", "title": "Harvest failure in {Power}", "scope": "Domestic", "weight": 2, "deadlineDays": 21, "conditions": {},
+      "text": "Drought and blight have wiped out a third of the grain harvest. Bread prices are already climbing.",
+      "options": [
+        { "label": "Import grain", "description": "Buy on world markets whatever the price.", "isDefault": true, "effects": { "treasuryPct": -0.3, "approval": 1 } },
+        { "label": "Introduce rationing", "description": "Share what we have fairly.", "effects": { "approval": -5, "stability": -2, "elite": 2 } },
+        { "label": "Price controls", "description": "Cap food prices and subsidise farmers.", "effects": { "treasuryPct": -0.15, "inflationTemp": -0.4, "growthTemp": -0.3, "elite": -3 } }
+      ]
+    },
+    {
+      "id": "ElectionInterference", "title": "{Rival} meddling in our elections", "scope": "Rival", "weight": 2, "deadlineDays": 14, "conditions": { "government": "Democracy" },
+      "text": "Intelligence reports show {Rival} is funding fake news sites and hacking campaign e-mails ahead of the next vote.",
+      "options": [
+        { "label": "Retaliatory sanctions", "description": "Freeze assets of those responsible.", "effects": { "tension": 4, "rivalInfluencePoints": -6, "approval": 2 } },
+        { "label": "Quietly harden the system", "description": "Secure voting systems without making a fuss.", "isDefault": true, "effects": { "influencePoints": -4, "approval": -1 } },
+        { "label": "Run our own operation", "description": "Give them a taste of their own medicine.", "contest": "covert", "chance": 0.5, "success": { "rivalInfluencePoints": -8, "influencePoints": 4 }, "failure": { "approval": -6, "tension": 5 } }
+      ]
+    },
+    {
+      "id": "EmbassySiege", "title": "Our embassy in {Country} stormed", "scope": "Country", "weight": 2, "deadlineDays": 7, "conditions": { "maxCountryStability": 45, "minInfluence": 15 },
+      "text": "A mob has overrun our embassy in {Country}. Diplomats are being held hostage while the local government claims it cannot intervene.",
+      "options": [
+        { "label": "Send special forces", "description": "Mount a rescue operation.", "contest": "military", "chance": 0.55, "success": { "approval": 7, "elite": 3, "influence": -4, "tension": 2 }, "failure": { "approval": -10, "influence": -10, "elite": -4 } },
+        { "label": "Negotiate a release", "description": "Pay, quietly, through intermediaries.", "effects": { "influencePoints": -6, "approval": -2 } },
+        { "label": "Evacuate and cut ties", "description": "Bring everyone home and close the mission.", "isDefault": true, "effects": { "influence": -10, "approval": -3, "countryStability": -4 } }
+      ]
+    },
+    {
+      "id": "OlympicBoycott", "title": "{Rival} calls a boycott of the Games", "scope": "Rival", "weight": 2, "deadlineDays": 21, "conditions": { "minTension": 45 },
+      "text": "{Rival} has announced it will boycott the coming Olympic Games and is urging its friends to follow.",
+      "options": [
+        { "label": "Counter-boycott", "description": "Refuse to compete at any event they host.", "effects": { "tension": 3, "approval": 2, "elite": 2 } },
+        { "label": "Make a goodwill gesture", "description": "Offer joint ceremonies and a sporting truce.", "effects": { "influencePoints": -5, "tension": -4 } },
+        { "label": "Ignore it", "description": "Sport and politics should not mix.", "isDefault": true, "effects": { "approval": -1, "rivalInfluencePoints": 3 } }
+      ]
+    },
+    {
+      "id": "NavalStandoff", "title": "Fleet standoff with {Rival}", "scope": "Rival", "weight": 3, "deadlineDays": 7, "conditions": { "minDeployedFleets": 1 },
+      "text": "One of our deployed fleets is shadowed by a {Rival} task force. Their aircraft are making mock attack runs on our ships.",
+      "options": [
+        { "label": "Hold course", "description": "Our ships have every right to be there.", "contest": "military", "chance": 0.5, "success": { "approval": 4, "influence": 5, "tension": 3, "readiness": 3 }, "failure": { "approval": -5, "tension": 8, "readiness": -5 } },
+        { "label": "Open a naval hotline", "description": "Agree rules for incidents at sea.", "isDefault": true, "effects": { "tension": -4, "elite": -2 } },
+        { "label": "Withdraw the fleet", "description": "Not worth the risk.", "effects": { "tension": -6, "approval": -3, "elite": -4, "influencePoints": -2 } }
+      ]
+    },
+    {
+      "id": "WeaponsOverrun", "title": "Flagship weapons programme in trouble", "scope": "Domestic", "weight": 2, "deadlineDays": 21, "conditions": {},
+      "text": "The new fighter programme is years late and billions over budget. Auditors say the prototypes do not work; the generals say cancellation would be a betrayal.",
+      "options": [
+        { "label": "Pour in more money", "description": "Finish it whatever the cost.", "effects": { "treasuryPct": -0.3, "equipment": 5, "elite": 3 } },
+        { "label": "Cancel the programme", "description": "Write off the losses and buy foreign.", "effects": { "equipment": -4, "elite": -5, "treasuryPct": 0.1, "approval": 1 } },
+        { "label": "Restructure it", "description": "New management and a slimmer specification.", "isDefault": true, "contest": "elite", "chance": 0.55, "success": { "equipment": 3, "treasuryPct": -0.1 }, "failure": { "equipment": -2, "treasuryPct": -0.15, "elite": -2 } }
+      ]
+    },
+    {
+      "id": "StateOfTheUnion", "title": "State of the Union: priorities for the year", "scope": "Domestic", "special": true, "weight": 0, "deadlineDays": 30, "conditions": { "government": "Democracy" },
+      "text": "The new year has begun and the nation expects the {Power} government to set out its agenda before the legislature in {Capital}. Whatever you choose will shape the coming year.",
+      "options": [
+        { "label": "It's the economy", "description": "Tax breaks for investment and a push for growth.", "effects": { "growthTemp": 0.6, "treasuryPct": -0.3, "elite": 2 } },
+        { "label": "A fairer society", "description": "Health, pensions and housing for working families.", "effects": { "approval": 6, "treasuryPct": -0.4, "elite": -2 } },
+        { "label": "Peace through strength", "description": "More for the armed forces and intelligence services.", "effects": { "readiness": 6, "equipment": 3, "elite": 5, "tension": 2, "approval": -1 } },
+        { "label": "A hand extended in peace", "description": "Offer rivals talks on arms and trade.", "effects": { "tension": -6, "influencePoints": 6, "elite": -3 } },
+        { "label": "Stay the course", "description": "Steady government, no new promises.", "isDefault": true, "effects": { "stability": 2 } }
+      ]
+    },
+    {
+      "id": "PartyCongress", "title": "Party Congress: the line for the year", "scope": "Domestic", "special": true, "weight": 0, "deadlineDays": 30, "conditions": { "government": "OneParty" },
+      "text": "Delegates are gathering in {Capital} for the Party Congress. The leadership must announce the line for the coming year, and the factions are watching.",
+      "options": [
+        { "label": "Fulfil the plan", "description": "Heavy industry, new targets and investment.", "effects": { "growthTemp": 0.6, "treasuryPct": -0.3, "elite": 2 } },
+        { "label": "Goods for the people", "description": "Consumer goods, housing and higher wages.", "effects": { "approval": 6, "treasuryPct": -0.4, "elite": -2 } },
+        { "label": "Strengthen the armed forces", "description": "The army and security organs come first.", "effects": { "readiness": 6, "equipment": 3, "elite": 5, "tension": 2, "approval": -1 } },
+        { "label": "Peaceful coexistence", "description": "Signal openness to talks with the rival bloc.", "effects": { "tension": -6, "influencePoints": 6, "elite": -3 } },
+        { "label": "Unity of the Party", "description": "Reaffirm the leadership and the existing line.", "isDefault": true, "effects": { "elite": 3, "stability": 2 } }
+      ]
+    }
+  ]
+}

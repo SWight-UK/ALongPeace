@@ -1,0 +1,125 @@
+{
+  "policies": [
+    {
+      "id": "MarketReform",
+      "name": "Market reform programme",
+      "category": "Economic",
+      "description": "Deregulate prices, open sectors to competition and attract investment.",
+      "enactCost": { "influencePoints": 8 },
+      "effects": { "growth": 0.7, "unemployment": 1.0, "approval": -3, "elite": -4 },
+      "traitEffects": { "CommandLegacy": { "elite": -6, "stability": -3 } }
+    },
+    {
+      "id": "IndustrialStrategy",
+      "name": "State industrial strategy",
+      "category": "Economic",
+      "description": "Direct credit and subsidies into strategic industries and supply chains.",
+      "enactCost": { "influencePoints": 6 },
+      "effects": { "growth": 0.35, "spendRate": 0.015, "elite": 3, "research": 0.08 }
+    },
+    {
+      "id": "Austerity",
+      "name": "Austerity budget",
+      "category": "Economic",
+      "description": "Cut public spending to restore market confidence and slow borrowing.",
+      "enactCost": { "influencePoints": 5 },
+      "effects": { "spendRate": -0.04, "growth": -0.3, "inflation": -1.2, "approval": -8, "elite": 3 }
+    },
+    {
+      "id": "CapitalControls",
+      "name": "Capital controls",
+      "category": "Economic",
+      "description": "Restrict money leaving the country to defend the currency during crises.",
+      "enactCost": { "influencePoints": 4 },
+      "effects": { "inflation": -0.8, "growth": -0.25, "elite": -3, "stability": 3 }
+    },
+    {
+      "id": "WelfareExpansion",
+      "name": "Welfare expansion",
+      "category": "Domestic",
+      "description": "Increase pensions, healthcare and housing support.",
+      "enactCost": { "influencePoints": 5 },
+      "effects": { "approval": 7, "spendRate": 0.025, "inflation": 0.4 }
+    },
+    {
+      "id": "AntiCorruption",
+      "name": "Anti-corruption campaign",
+      "category": "Domestic",
+      "description": "Prosecute corrupt officials and clean up state contracts.",
+      "enactCost": { "influencePoints": 7 },
+      "effects": { "approval": 6, "elite": -9, "growth": 0.15, "stability": 1 }
+    },
+    {
+      "id": "PoliticalOpening",
+      "name": "Political opening",
+      "category": "Domestic",
+      "description": "Relax censorship, permit independent groups and expand regional autonomy.",
+      "enactCost": { "influencePoints": 9 },
+      "effects": { "approval": 8, "elite": -7, "stability": -3, "research": 0.1, "unrest": -10 },
+      "traitEffects": { "Multinational": { "unrest": -12, "stability": -3 } }
+    },
+    {
+      "id": "SecurityCrackdown",
+      "name": "Security crackdown",
+      "category": "Domestic",
+      "description": "Expand surveillance, arrests and emergency powers.",
+      "enactCost": { "influencePoints": 6 },
+      "effects": { "stability": 10, "approval": -7, "elite": 5, "research": -0.08, "unrest": 8 }
+    },
+    {
+      "id": "NationalUnity",
+      "name": "National unity campaign",
+      "category": "Domestic",
+      "description": "A patriotic media and civic campaign to rally the public behind the government.",
+      "enactCost": { "influencePoints": 5 },
+      "effects": { "approval": 4, "stability": 4, "tension": 0.01 }
+    },
+    {
+      "id": "ResearchUniversities",
+      "name": "Research university drive",
+      "category": "Scientific",
+      "description": "Fund universities, laboratories and recruitment of international scientists.",
+      "enactCost": { "influencePoints": 6 },
+      "effects": { "research": 0.25, "spendRate": 0.01, "approval": 1 }
+    },
+    {
+      "id": "GreenTransition",
+      "name": "Green energy transition",
+      "category": "Scientific",
+      "description": "Accelerate renewables, grids and energy efficiency.",
+      "enactCost": { "influencePoints": 6 },
+      "effects": { "growth": -0.1, "research": 0.12, "approval": 3, "influenceIncome": 0.08 },
+      "traitEffects": { "ResourcePower": { "growth": -0.15, "elite": -3 } }
+    },
+    {
+      "id": "Mobilisation",
+      "name": "Partial mobilisation",
+      "category": "Military",
+      "description": "Call up reservists and place industry on a defence footing.",
+      "enactCost": { "influencePoints": 8 },
+      "effects": { "readiness": 22, "growth": -0.6, "approval": -4, "elite": 4, "tension": 0.02 }
+    },
+    {
+      "id": "DefenceReform",
+      "name": "Defence modernisation",
+      "category": "Military",
+      "description": "Cut obsolete forces and invest in professional units, logistics and electronics.",
+      "enactCost": { "influencePoints": 6 },
+      "effects": { "militaryEfficiency": 0.12, "readiness": -5, "elite": -2 }
+    },
+    {
+      "id": "DetenteDoctrine",
+      "name": "Detente doctrine",
+      "category": "Diplomatic",
+      "description": "Publicly commit to arms control, hotlines and crisis restraint.",
+      "enactCost": { "influencePoints": 10 },
+      "effects": { "tension": -0.012, "elite": -3, "influenceIncome": 0.1 }
+    }
+  ],
+  "exclusions": [
+    ["Austerity", "WelfareExpansion"],
+    ["PoliticalOpening", "SecurityCrackdown"],
+    ["DetenteDoctrine", "Mobilisation"],
+    ["MarketReform", "CapitalControls"]
+  ]
+}

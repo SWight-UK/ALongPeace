@@ -39,6 +39,35 @@ function Get-ALPActionDefinitions {
     }
 }
 
+function Get-ALPActionPreview {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][hashtable]$Game,
+        [Parameter(Mandatory)][string]$PowerId,
+        [Parameter(Mandatory)][string]$Action,
+        [string]$Target
+    )
+    $power = $Game.Powers[$PowerId]
+    if ($null -eq $power) { throw "Unknown power '$PowerId'." }
+    $reason = Test-ALPAction $Game $power $Action $Target
+    $definition = $script:ALPActions[$Action]
+    if (-not $definition) {
+        return [pscustomobject]@{ Allowed = $false; Reason = "Unknown action $Action."; InfluenceCost = 0; Cooldown = 0 }
+    }
+    [pscustomobject]@{
+        Id = $Action
+        Name = $definition.Name
+        Category = $definition.Category
+        Allowed = $null -eq $reason
+        Reason = $reason
+        InfluenceCost = [int]$definition.IP
+        InfluenceAfter = [Math]::Max(0, [double]$power.InfluencePoints - [int]$definition.IP)
+        Cooldown = [int]$definition.Cooldown
+        Target = $Target
+        Description = $definition.Description
+    }
+}
+
 function Test-ALPAction {
     <#
     .SYNOPSIS

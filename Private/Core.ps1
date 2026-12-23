@@ -204,7 +204,8 @@ function New-ALPGame {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)][ValidateSet('SOV', 'USA', 'GBR', 'CHN', 'IND', 'EUR', 'BRA', 'BND')][string]$PlayerId,
-        [int]$Seed = [Environment]::TickCount
+        [int]$Seed = [Environment]::TickCount,
+        [ValidateSet('Easy', 'Normal', 'Hard')][string]$Difficulty = 'Normal'
     )
     $data = Get-ALPData
     $scenario = $data.Scenario
@@ -216,6 +217,7 @@ function New-ALPGame {
         StartDate     = $scenario.startDate
         Day           = 0
         PlayerId      = $PlayerId
+        Difficulty    = $Difficulty
         Tension       = [double]$scenario.startingTension
         Over          = $false
         EndReason     = $null
@@ -624,7 +626,34 @@ function Invoke-ALPGovernmentChange {
 function Save-ALPGame {
     [CmdletBinding()]
     param([Parameter(Mandatory)][hashtable]$Game, [Parameter(Mandatory)][string]$Path)
-    $Game | ConvertTo-Json -Depth 30 -Compress | Set-Content -LiteralPath $Path -Encoding utf8
+    $Game.Version = 2
+    $directory = Split-Path -Parent $Path
+    if (-not (Test-Path -LiteralPath $directory)) {
+        [void](New-Item -ItemType Directory -Path $directory -Force)
+    }
+
+    $temp = Join-Path $directory ('.' + (Split-Path -Leaf $Path) + '.tmp')
+    $backup = "$Path.bak"
+    $destinationExisted = Test-Path -LiteralPath $Path
+
+    try {
+        $Game | ConvertTo-Json -Depth 30 -Compress | Set-Content -LiteralPath $temp -Encoding utf8
+        if ($destinationExisted) {
+            if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Force }
+            Move-Item -LiteralPath $Path -Destination $backup -Force
+        }
+        Move-Item -LiteralPath $temp -Destination $Path -Force
+        if ($destinationExisted -and (Test-Path -LiteralPath $backup)) {
+            Remove-Item -LiteralPath $backup -Force
+        }
+    }
+    catch {
+        if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force }
+        if ($destinationExisted -and (Test-Path -LiteralPath $backup) -and -not (Test-Path -LiteralPath $Path)) {
+            Move-Item -LiteralPath $backup -Destination $Path -Force
+        }
+        throw
+    }
 }
 
 function Save-ALPAutosave {
@@ -657,7 +686,34 @@ function Get-ALPLatestAutosave {
 function Import-ALPGame {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Path)
-    $game = Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json -AsHashtable -Depth 30
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        throw "Save file not found: $Path"
+    }
+    try {
+        $game = Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json -AsHashtable -Depth 30
+    }
+    catch {
+        throw "Save file is not valid JSON: $($_.Exception.Message)"
+    }
+    if ($null -eq $game) {
+        throw 'Save file is empty.'
+    }
+    $saveVersion = if ($null -eq $game.Version) { 1 } else { [int]$game.Version }
+    if ($saveVersion -gt 2) {
+        throw "Unsupported save format version $saveVersion."
+    }
+    foreach ($name in 'Powers', 'Countries', 'PlayerId', 'Day', 'Rng', 'StartDate') {
+        if (-not $game.ContainsKey($name)) {
+            throw "Save file is missing required game field '$name'."
+        }
+    }
+    if (-not $game.Powers.ContainsKey($game.PlayerId)) {
+        throw "Save file references unknown player power '$($game.PlayerId)'."
+    }
+    if ($game.Powers.Count -ne 8) {
+        throw "Save file contains $($game.Powers.Count) powers; 8 are required."
+    }
+    $game.Version = $saveVersion
     $plain = @{}
     foreach ($k in $game.Keys) { $plain[$k] = $game[$k] }
     $game = $plain

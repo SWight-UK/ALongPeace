@@ -216,6 +216,10 @@ function Invoke-ALPAITurn {
     [CmdletBinding()]
     param([Parameter(Mandatory)][hashtable]$Game, [Parameter(Mandatory)][hashtable]$Power)
     if ($Game.Over) { return }
+    if ($Power.Id -eq $Game.PlayerId) { return }
+    $difficulty = if ($Game.Difficulty) { $Game.Difficulty } else { 'Normal' }
+    if ($difficulty -eq 'Easy' -and (Get-ALPRandom $Game) -lt 0.25) { return }
+    if ($difficulty -eq 'Hard') { $Power.InfluencePoints = [ALPMath]::Clamp(($Power.InfluencePoints + 3), 0, 250) }
     Invoke-ALPAIEconomy $Game $Power
     Invoke-ALPAIResearch $Game $Power
     Invoke-ALPAIPolicies $Game $Power

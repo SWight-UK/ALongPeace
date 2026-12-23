@@ -228,6 +228,53 @@ Describe 'Year end' {
     }
 }
 
+Describe 'Save format' {
+    It 'Writes version 2 and migrates a legacy save' {
+        InModuleScope ALongPeace {
+            $g = New-ALPGame -PlayerId USA -Seed 4
+            $path = Join-Path $TestDrive 'versioned.alpsave.json'
+            Save-ALPGame $g $path
+            $saved = Get-Content $path -Raw | ConvertFrom-Json -AsHashtable -Depth 30
+            [int]$saved.Version | Should -Be 2
+
+            $saved.Remove('Version')
+            $saved | ConvertTo-Json -Depth 30 -Compress | Set-Content $path -Encoding utf8
+            (Import-ALPGame $path).Version | Should -Be 1
+        }
+    }
+
+    It 'Rejects malformed and unsupported saves clearly' {
+        InModuleScope ALongPeace {
+            $bad = Join-Path $TestDrive 'bad.alpsave.json'
+            Set-Content $bad '{bad json' -Encoding utf8
+            { Import-ALPGame $bad } | Should -Throw '*not valid JSON*'
+
+            $g = New-ALPGame -PlayerId USA -Seed 4
+            $unsupported = Join-Path $TestDrive 'unsupported.alpsave.json'
+            $g.Version = 999
+            $g | ConvertTo-Json -Depth 30 -Compress | Set-Content $unsupported -Encoding utf8
+            { Import-ALPGame $unsupported } | Should -Throw '*Unsupported save format version*'
+
+            $missing = Join-Path $TestDrive 'missing.alpsave.json'
+            '{"Version":2}' | Set-Content $missing -Encoding utf8
+            { Import-ALPGame $missing } | Should -Throw '*missing required game field*'
+        }
+    }
+
+    It 'Keeps the existing save when serialization fails' {
+        InModuleScope ALongPeace {
+            $g = New-ALPGame -PlayerId USA -Seed 4
+            $path = Join-Path $TestDrive 'safe-save.alpsave.json'
+            Save-ALPGame $g $path
+            $before = Get-FileHash $path
+            $temp = Join-Path $TestDrive '.safe-save.alpsave.json.tmp'
+            [void](New-Item -ItemType Directory -Path $temp)
+            { Save-ALPGame $g $path } | Should -Throw
+            (Get-FileHash $path).Hash | Should -Be $before.Hash
+        }
+    }
+}
+
 Describe 'Autosave' {
     It 'Rotates three autosave slots, newest first' {
         InModuleScope ALongPeace {

@@ -12,6 +12,7 @@ Export-ModuleMember -Function @(
     'Invoke-ALPDays'
     'Invoke-ALPAction'
     'Get-ALPActionDefinitions'
+    'Get-ALPActionPreview'
     'Set-ALPBudget'
     'Set-ALPFiscalPolicy'
     'Set-ALPPolicy'

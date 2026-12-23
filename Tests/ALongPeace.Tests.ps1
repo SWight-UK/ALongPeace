@@ -214,6 +214,36 @@ Describe 'Decisions' {
         $p.Alert | Should -Be 2
         $g.Tension | Should -BeGreaterThan $before
     }
+
+    It 'provides an action preview without executing it' {
+        $p.InfluencePoints = 50
+        $preview = Get-ALPActionPreview -Game $g -PowerId USA -Action Aid -Target $independent
+        $preview.Allowed | Should -BeTrue
+        $preview.InfluenceCost | Should -Be 3
+        $preview.InfluenceAfter | Should -Be 47
+        $p.InfluencePoints | Should -Be 50
+    }
+}
+
+Describe 'AI difficulty' {
+    It 'defaults to normal and accepts easy and hard modes' {
+        $normal = New-ALPGame -PlayerId USA -Seed 2
+        $easy = New-ALPGame -PlayerId USA -Seed 2 -Difficulty Easy
+        $hard = New-ALPGame -PlayerId USA -Seed 2 -Difficulty Hard
+        $normal.Difficulty | Should -Be 'Normal'
+        $easy.Difficulty | Should -Be 'Easy'
+        $hard.Difficulty | Should -Be 'Hard'
+    }
+
+    It 'gives hard-mode AI a different influence result than normal mode' {
+        InModuleScope ALongPeace {
+            $normal = New-ALPGame -PlayerId USA -Seed 2 -Difficulty Normal
+            $hard = New-ALPGame -PlayerId USA -Seed 2 -Difficulty Hard
+            Invoke-ALPAITurn $normal $normal.Powers.SOV
+            Invoke-ALPAITurn $hard $hard.Powers.SOV
+            [double]$hard.Powers.SOV.InfluencePoints | Should -Not -Be [double]$normal.Powers.SOV.InfluencePoints
+        }
+    }
 }
 
 Describe 'Crises' {

@@ -107,6 +107,18 @@ $g.Rankings | Format-Table
 Invoke-Pester S:\Games\ALongPeace\Tests
 ```
 
+The headless suite can be run without WPF smoke tests:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -Command "Import-Module Pester -MinimumVersion 5.5 -MaximumVersion 5.99; `$cfg = New-PesterConfiguration; `$cfg.Run.Path = './Tests'; `$cfg.Filter.ExcludeTag = 'UI'; Invoke-Pester -Configuration `$cfg"
+```
+
+Run a reproducible long-term balance matrix:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File ./tools/Invoke-ALPBalanceTest.ps1 -PowerIds SOV,USA -Seeds 1,7,21 -Years 10 -OutPath ./balance-results.json
+```
+
 ## Credits
 
 - The map projection, map interaction and map converter are adapted from **PSExchangeClock** (MIT).

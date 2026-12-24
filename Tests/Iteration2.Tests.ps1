@@ -15,17 +15,14 @@ Describe 'New actions' {
         }
     }
 
-    It 'Peacekeeping requires unrest in the target' {
+    It 'Directs legacy peacekeeping callers to timed deployments without spending resources' {
         InModuleScope ALongPeace {
             $g = New-ALPGame -PlayerId USA -Seed 3
             $g.Powers.USA.InfluencePoints = 100
-            $c = $g.Countries.NGA
-            $c.Unrest = 10
-            Test-ALPAction $g $g.Powers.USA 'Peacekeeping' 'NGA' | Should -Not -BeNullOrEmpty
-            $c.Unrest = 60
-            Test-ALPAction $g $g.Powers.USA 'Peacekeeping' 'NGA' | Should -BeNullOrEmpty
-            (Invoke-ALPAction $g USA 'Peacekeeping' 'NGA').Success | Should -BeTrue
-            $c.Unrest | Should -BeLessThan 60
+            $result = Invoke-ALPAction $g USA 'Peacekeeping' 'NGA'
+            $result.Success | Should -BeFalse
+            $result.Message | Should -Match 'timed deployment'
+            $g.Powers.USA.InfluencePoints | Should -Be 100
         }
     }
 
@@ -229,17 +226,17 @@ Describe 'Year end' {
 }
 
 Describe 'Save format' {
-    It 'Writes version 2 and migrates a legacy save' {
+    It 'Writes version 3 and migrates a legacy save' {
         InModuleScope ALongPeace {
             $g = New-ALPGame -PlayerId USA -Seed 4
             $path = Join-Path $TestDrive 'versioned.alpsave.json'
             Save-ALPGame $g $path
             $saved = Get-Content $path -Raw | ConvertFrom-Json -AsHashtable -Depth 30
-            [int]$saved.Version | Should -Be 2
+            [int]$saved.Version | Should -Be 3
 
             $saved.Remove('Version')
             $saved | ConvertTo-Json -Depth 30 -Compress | Set-Content $path -Encoding utf8
-            (Import-ALPGame $path).Version | Should -Be 1
+            (Import-ALPGame $path).Version | Should -Be 3
         }
     }
 

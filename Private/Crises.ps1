@@ -231,6 +231,9 @@ function Resolve-ALPCrisisInstance {
         else { Invoke-ALPCrisisEffects $Game $Crisis $o.failure; $outcome = 'failed' }
     }
     else { Invoke-ALPCrisisEffects $Game $Crisis $o.effects }
+    if ($Crisis.TemplateId -eq 'ClientCoup' -and $outcome -eq 'failed' -and $Crisis.CountryId) {
+        [void](Start-ALPConflict $Game $Crisis.CountryId 'Crisis')
+    }
 
     $prefix = if ($Expired) { 'No decision was taken' } else { "Decision: $($o.label)" }
     $suffix = switch ($outcome) { 'succeeded' { ' - it worked.' } 'failed' { ' - it backfired.' } default { '.' } }

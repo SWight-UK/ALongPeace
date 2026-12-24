@@ -22,10 +22,10 @@ $script:ALPActions = [ordered]@{
     NuclearModernise = @{ Name = 'Modernise nuclear forces'; Category = 'Military'; Target = 'Self'; IP = 4; Cooldown = 365; RequiresNuclear = $true; Description = 'Spend 0.8% of GDP to strengthen deterrence permanently. Alarms rivals.' }
     ArmsSale         = @{ Name = 'Arms sale'; Category = 'Military'; Target = 'Country'; IP = 4; Cooldown = 120; MinInfluence = 20; Description = 'Sell weapons to a friendly government. Earns money and influence, slightly raises tension.' }
     FundOpposition   = @{ Name = 'Fund the opposition'; Category = 'Diplomatic'; Target = 'Country'; IP = 7; Cooldown = 90; Description = 'Back opposition movements in a country aligned with a rival. Raises unrest and erodes the rival; exposure is embarrassing.' }
-    Peacekeeping     = @{ Name = 'Peacekeeping mission'; Category = 'Military'; Target = 'Country'; IP = 10; Cooldown = 180; MinUnrest = 40; Description = 'Send a stabilisation force to a troubled country. Calms unrest, builds goodwill and lowers tension, but ties down troops.' }
+    Peacekeeping     = @{ Name = 'Peacekeeping mission (replaced)'; Category = 'Military'; Target = 'Country'; IP = 10; Cooldown = 180; Description = 'Replaced by timed peacekeeping deployments; select an active conflict.' }
     Propaganda       = @{ Name = 'National media campaign'; Category = 'Domestic'; Target = 'Self'; IP = 6; Cooldown = 120; Description = 'Saturate the airwaves with the government''s message. Approval rises for six months.' }
     Lobbying         = @{ Name = 'Court the establishment'; Category = 'Domestic'; Target = 'Self'; IP = 8; Cooldown = 120; Description = 'Honours, contracts and quiet dinners for generals, officials and business leaders.' }
-    SpaceProgramme   = @{ Name = 'Space spectacular'; Category = 'Scientific'; Target = 'Self'; IP = 12; Cooldown = 365; Description = 'Spend 0.3% of GDP on a prestige mission. Boosts research, approval and influence income for a year.' }
+    SpaceProgramme   = @{ Name = 'Space spectacular (replaced)'; Category = 'Scientific'; Target = 'Self'; IP = 12; Cooldown = 365; Description = 'Replaced by timed space missions; build a spaceport and select a mission.' }
     ScienceExchange  = @{ Name = 'Scientific exchange'; Category = 'Scientific'; Target = 'Power'; IP = 6; Cooldown = 180; Description = 'Joint research programme with another power. Both sides gain research; eases tension.' }
 }
 
@@ -76,6 +76,8 @@ function Test-ALPAction {
     param([hashtable]$Game, [hashtable]$Power, [string]$Action, [string]$Target)
     $def = $script:ALPActions[$Action]
     if (-not $def) { return "Unknown action $Action." }
+    if ($Action -eq 'Peacekeeping') { return 'Peacekeeping is now a timed deployment. Select an active conflict in the Military panel.' }
+    if ($Action -eq 'SpaceProgramme') { return 'Space missions now require a spaceport. Choose a mission in the Science panel.' }
     if ($Game.Over) { return 'The game is over.' }
     if ($Power.InfluencePoints -lt $def.IP) { return "Needs $($def.IP) influence points." }
     $key = "$Action|$Target"
@@ -355,15 +357,6 @@ function Invoke-ALPAction {
                 $message = "Funding of the opposition in $($country.Name) was exposed."
             }
         }
-        'Peacekeeping' {
-            $power.Treasury -= [Math]::Max(2, $gdp * 0.001)
-            $power.Readiness = [ALPMath]::Clamp(($power.Readiness - 6), 0, 100)
-            $country.Unrest = [ALPMath]::Clamp(($country.Unrest - 18), 0, 100)
-            $country.Stability = [ALPMath]::Clamp(($country.Stability + 8), 0, 100)
-            Add-ALPInfluence $country $PowerId 6
-            $Game.Tension = [ALPMath]::Clamp(($Game.Tension - 2), 0, 100)
-            $message = "Peacekeepers deployed to $($country.Name)."
-        }
         'Propaganda' {
             $power.Treasury -= $gdp * 0.0005
             Add-ALPTemporaryModifier $Game $PowerId 'approval' 4 180 'Media campaign'
@@ -375,15 +368,6 @@ function Invoke-ALPAction {
             $power.Elite = [ALPMath]::Clamp(($power.Elite + 6), 0, 100)
             Add-ALPTemporaryModifier $Game $PowerId 'elite' 3 180 'Courting the establishment'
             $message = 'The establishment has been courted with honours and contracts.'
-        }
-        'SpaceProgramme' {
-            $power.Treasury -= $gdp * 0.003
-            $power.ResearchProgress += 20
-            if (-not $power.CurrentResearch) { Add-ALPTechBonus $power 0.05 }
-            $power.Approval = [ALPMath]::Clamp(($power.Approval + 3), 0, 100)
-            Add-ALPTemporaryModifier $Game $PowerId 'influenceIncome' 0.15 365 'Space spectacular'
-            Add-ALPTemporaryModifier $Game $PowerId 'research' 0.1 365 'Space spectacular'
-            $message = 'A spectacular space mission captures the world''s attention.'
         }
         'ScienceExchange' {
             foreach ($q in @($power, $rival)) {

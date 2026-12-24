@@ -175,6 +175,7 @@ function Remove-ALPUnit {
     param([Parameter(Mandatory)][hashtable]$Game, [Parameter(Mandatory)][string]$PowerId, [Parameter(Mandatory)][string]$UnitId)
     $power = $Game.Powers[$PowerId]
     if ([int]$power.Units[$UnitId] -le 0) { return [pscustomobject]@{ Success = $false; Message = 'No such units to disband.' } }
+    if ([int]$power.Units[$UnitId] -le (Get-ALPCommittedUnits $Game $PowerId $UnitId)) { return [pscustomobject]@{ Success = $false; Message = 'All such units are committed to missions.' } }
     $def = (Get-ALPDevelopmentData).UnitById[$UnitId]
     if ($def.kind -eq 'Fleet' -and (Get-ALPDeployedFleets $power) -ge (Get-ALPFleetCount $power)) {
         return [pscustomobject]@{ Success = $false; Message = 'Recall a deployed fleet first.' }

@@ -144,6 +144,7 @@ function Update-ALPPowerModifiers {
 function Get-ALPMod {
     param([hashtable]$Game, [hashtable]$Power, [string]$Key)
     $value = [double]$Power.StaticMods[$Key]
+    if ($Game.SpaceAssets -and $Key -in 'research', 'influenceIncome') { $value += Get-ALPSpaceAssetMod $Game $Power.Id $Key }
     foreach ($m in $Game.Modifiers) {
         if ($m.PowerId -eq $Power.Id -and $m.Key -eq $Key) { $value += [double]$m.Value }
     }
@@ -211,7 +212,7 @@ function New-ALPGame {
     $scenario = $data.Scenario
     $seedValue = [long]([Math]::Abs([long]$Seed) % 2147483646L) + 1L
     $game = @{
-        Version       = 1
+        Version       = 3
         Seed          = $Seed
         Rng           = $seedValue
         StartDate     = $scenario.startDate
@@ -229,6 +230,7 @@ function New-ALPGame {
         NextCrisisId  = 1
         Rankings      = @()
     }
+    Initialize-ALPOperations $game
 
     $memberOf = @{}
     foreach ($p in $data.Powers) { foreach ($m in $p.members) { $memberOf[$m] = $p.id } }
@@ -555,6 +557,7 @@ function Invoke-ALPDay {
     $unrestMods = @{}
     foreach ($p in $Game.Powers.Values) { $unrestMods[$p.Id] = Get-ALPMod $Game $p 'unrest' }
     foreach ($id in (Get-ALPCountryOrder $Game)) { Update-ALPCountryDay $Game $Game.Countries[$id] $unrestMods }
+    Update-ALPOperationsDay $Game
     Update-ALPTension $Game
     if ($Game.Over) { return }
 
@@ -626,7 +629,7 @@ function Invoke-ALPGovernmentChange {
 function Save-ALPGame {
     [CmdletBinding()]
     param([Parameter(Mandatory)][hashtable]$Game, [Parameter(Mandatory)][string]$Path)
-    $Game.Version = 2
+    $Game.Version = 3
     $directory = Split-Path -Parent $Path
     if (-not (Test-Path -LiteralPath $directory)) {
         [void](New-Item -ItemType Directory -Path $directory -Force)
@@ -699,7 +702,7 @@ function Import-ALPGame {
         throw 'Save file is empty.'
     }
     $saveVersion = if ($null -eq $game.Version) { 1 } else { [int]$game.Version }
-    if ($saveVersion -gt 2) {
+    if ($saveVersion -gt 3) {
         throw "Unsupported save format version $saveVersion."
     }
     foreach ($name in 'Powers', 'Countries', 'PlayerId', 'Day', 'Rng', 'StartDate') {
@@ -713,11 +716,17 @@ function Import-ALPGame {
     if ($game.Powers.Count -ne 8) {
         throw "Save file contains $($game.Powers.Count) powers; 8 are required."
     }
-    $game.Version = $saveVersion
+    if ($saveVersion -eq 3) {
+        foreach ($name in 'Conflicts', 'Missions', 'SpaceAssets', 'NextConflictId', 'NextMissionId', 'NextAssetId', 'ConflictUnrestDays', 'ConflictCooldowns') {
+            if (-not $game.ContainsKey($name) -or $null -eq $game[$name]) { throw "Save file is missing required operations field '$name'." }
+        }
+    }
+    $game.Version = 3
     $plain = @{}
     foreach ($k in $game.Keys) { $plain[$k] = $game[$k] }
     $game = $plain
     foreach ($name in 'ActiveCrises', 'Modifiers', 'Log') { $game[$name] = ConvertTo-ALPList $game[$name] }
+    Initialize-ALPOperations $game
     $game.Rng = [long]$game.Rng
     $game.Day = [int]$game.Day
     foreach ($p in $game.Powers.Values) {
@@ -727,6 +736,7 @@ function Import-ALPGame {
         Initialize-ALPDevelopment $game $p
         Update-ALPPowerModifiers $game $p
     }
+    Test-ALPOperationsState $game
     Update-ALPRankings $game
     if (-not $game.YearStats) { $game.YearStats = Get-ALPYearSnapshot $game }
     $game

@@ -69,11 +69,11 @@ function Build-ALPSciencePanel {
     }
     [void]$Panel.Children.Add((New-UIHeader 'Scientific operations'))
     $wrap = New-UIWrap
-    [void]$wrap.Children.Add((New-UIActionButton $Game 'SpaceProgramme'))
     foreach ($rival in (Get-ALPRivals $Game $p.Id)) {
         [void]$wrap.Children.Add((New-UIActionButton $Game 'Espionage' $rival "Spy on $($Game.Powers[$rival].ShortName)"))
     }
     [void]$Panel.Children.Add($wrap)
+    Add-UISpaceOperations $Panel $Game
     Add-UIPolicies $Panel $Game 'Scientific'
 }
 
@@ -128,11 +128,13 @@ function Build-ALPMilitaryPanel {
     $wrap = New-UIWrap
     foreach ($a in 'Exercise', 'Procurement', 'NuclearModernise') { [void]$wrap.Children.Add((New-UIActionButton $Game $a)) }
     [void]$Panel.Children.Add($wrap)
+    Add-UIActiveMissions $Panel $Game @('Military', 'Peacekeeping')
     $sel = $script:UI.SelectedId
     if ($sel -and $Game.Countries[$sel] -and -not $Game.Countries[$sel].Owner) {
         $wrap = New-UIWrap
         [void]$wrap.Children.Add((New-UIActionButton $Game 'Intervene' $sel "Intervene in $($Game.Countries[$sel].Name)"))
         [void]$Panel.Children.Add($wrap)
+        Add-UIConflictOperations $Panel $Game $sel
     }
     else {
         [void]$Panel.Children.Add((New-UIText 'Select an independent country on the map to consider intervention.' -Color '#8A99A8' -Size 11.5))
@@ -175,8 +177,9 @@ function Build-ALPDiplomacyPanel {
             if ($p.TradeLinks -contains $c.Id) { [void]$Panel.Children.Add((New-UIText 'You have a trade agreement here.' -Color '#9BE0B0' -Size 11.5)) }
             [void]$Panel.Children.Add((New-UIHeader 'Actions'))
             $wrap = New-UIWrap
-            foreach ($a in 'Aid', 'Cultural', 'Trade', 'Advisors', 'ArmsSale', 'Covert', 'FundOpposition', 'Sanction', 'Peacekeeping', 'Intervene') { [void]$wrap.Children.Add((New-UIActionButton $Game $a $c.Id)) }
+            foreach ($a in 'Aid', 'Cultural', 'Trade', 'Advisors', 'ArmsSale', 'Covert', 'FundOpposition', 'Sanction', 'Intervene') { [void]$wrap.Children.Add((New-UIActionButton $Game $a $c.Id)) }
             [void]$Panel.Children.Add($wrap)
+            Add-UIConflictOperations $Panel $Game $c.Id
         }
     }
 
@@ -193,6 +196,7 @@ function Build-ALPDiplomacyPanel {
         $wrap = New-UIWrap
         foreach ($a in 'Summit', 'ArmsControl', 'ScienceExchange', 'PowerSanctions', 'Espionage') { [void]$wrap.Children.Add((New-UIActionButton $Game $a $id)) }
         [void]$sp.Children.Add($wrap)
+        Add-UIRivalOperations $sp $Game $id
         [void]$Panel.Children.Add($card)
     }
     Add-UIPolicies $Panel $Game 'Diplomatic'

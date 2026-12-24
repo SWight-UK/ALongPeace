@@ -1,0 +1,14 @@
+{
+  "conflict": { "unrestThreshold": 60, "sustainedDays": 60, "maxActive": 5, "cooldownDays": 730, "durationDays": 720 },
+  "missions": [
+    { "id": "ReconSatellite", "name": "Reconnaissance satellite", "category": "Space", "days": 120, "ip": 8, "costPct": 0.15, "chance": 0.85, "asset": "ReconSatellite", "lifespan": 1825, "upkeepPct": 0.008, "description": "On success: +5 percentage points to military and anti-satellite mission chances per satellite, capped at +10." },
+    { "id": "CommsSatellite", "name": "Communications satellite", "category": "Space", "days": 120, "ip": 8, "costPct": 0.15, "chance": 0.85, "asset": "CommsSatellite", "lifespan": 1825, "upkeepPct": 0.008, "description": "On success: +5% influence income per satellite, capped at +15%." },
+    { "id": "SpaceStation", "name": "Crewed space station", "category": "Space", "days": 540, "ip": 20, "costPct": 0.6, "chance": 0.75, "asset": "SpaceStation", "lifespan": 3650, "upkeepPct": 0.04, "description": "On success: +10% research output per station, capped at +15%." },
+    { "id": "ScienceMission", "name": "Scientific space mission", "category": "Space", "days": 240, "ip": 10, "costPct": 0.2, "chance": 0.8, "description": "On success: +25 research progress, or +0.05 technology with diminishing returns if no project is active." },
+    { "id": "PrestigeMission", "name": "Prestige space mission", "category": "Space", "days": 180, "ip": 12, "costPct": 0.3, "chance": 0.8, "description": "On success: +3 approval and +10% influence income for one year." },
+    { "id": "AntiSatellite", "name": "Anti-satellite operation", "category": "SpaceCombat", "days": 30, "ip": 12, "costPct": 0.12, "chance": 0.65, "description": "Attempt to destroy a rival satellite. Raises tension even if it fails." },
+    { "id": "Airstrike", "name": "Airstrike", "category": "Military", "days": 14, "ip": 8, "costPct": 0.1, "chance": 0.7, "unit": "AirWing", "description": "On success: shift faction control by 8 points against the target, or reduce a rival power's readiness by 6 and equipment by 3. Failure costs 4 readiness." },
+    { "id": "SpecialForces", "name": "Special-forces operation", "category": "Military", "days": 21, "ip": 8, "costPct": 0.08, "chance": 0.65, "unit": "Armour", "description": "On success: shift faction control by 8 points against the target, or reduce a rival power's readiness by 6 and equipment by 3. Failure costs 4 readiness." },
+    { "id": "Peacekeeping", "name": "Peacekeeping deployment", "category": "Peacekeeping", "days": 180, "ip": 10, "costPct": 0.08, "chance": 0.8, "unit": "Armour", "upkeepPct": 0.03, "description": "Neutral peacekeepers reduce conflict intensity by 0.7 per week, up to two deployments. Success lowers tension by 1; failure costs 4 readiness. Active fighting lowers success chance." }
+  ]
+}

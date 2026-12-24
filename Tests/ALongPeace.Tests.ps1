@@ -302,4 +302,34 @@ Describe 'User interface' -Tag 'UI' {
         $r.PanelsBuilt | Should -Be 7
         $r.VisiblePolygons | Should -BeGreaterThan 50
     }
+
+    It 'builds space, conflict and rival-operation controls for active scenarios' {
+        if (-not $IsWindows) { Set-ItResult -Skipped -Because 'WPF requires Windows' }
+        InModuleScope ALongPeace {
+            $script:ALPSmokeSetup = {
+                param($game)
+                $game.Powers.USA.InfluencePoints = 200
+                $game.Powers.USA.CompletedProjects.Add(@{ Id = 'Spaceport'; Country = 'USA'; Day = 0 })
+                $selected = @($game.Countries.Values | Where-Object { -not $_.Owner } | Sort-Object Id)[0].Id
+                [void](Start-ALPConflict $game $selected 'Test')
+                $game.SpaceAssets.Add(@{ Id = 1; Type = 'ReconSatellite'; PowerId = 'SOV'; EndDay = 1000 })
+                $game.NextAssetId = 2
+                [void](Start-ALPMission $game USA Peacekeeping NGA)
+                [void](Start-ALPMission $game USA ScienceMission)
+            }
+            try {
+                $result = Start-ALongPeace -SmokeTest -Seed 42 -PlayerId USA
+                $result.Errors | Should -BeNullOrEmpty
+                $result.PanelsBuilt | Should -Be 7
+                $game = $script:UI.Game
+                $country = $script:UI.SelectedId
+                (New-UIMissionButton $game 'ReconSatellite').IsEnabled | Should -BeTrue
+                (New-UIMissionButton $game 'Airstrike' $country 'Opposition').IsEnabled | Should -BeTrue
+                $game.Powers.USA.Units.Armour = 0
+                (New-UIMissionButton $game 'Peacekeeping' $country).IsEnabled | Should -BeFalse
+                (New-UIMissionButton $game 'AntiSatellite' 'SOV' '' 1).IsEnabled | Should -BeTrue
+            }
+            finally { $script:ALPSmokeSetup = $null }
+        }
+    }
 }

@@ -67,7 +67,7 @@ PowerShellVersion = '7.2'
 
 # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
 FunctionsToExport = 'Start-ALongPeace', 'New-ALPGame', 'Invoke-ALPDay', 'Invoke-ALPDays', 
-               'Invoke-ALPAction', 'Get-ALPActionDefinitions', 'Get-ALPActionPreview', 'Set-ALPBudget', 
+               'Invoke-ALPAction', 'Get-ALPActionDefinitions', 'Get-ALPActionPreview', 'Get-ALPMissionPreview', 'Start-ALPMission', 'Stop-ALPMission', 'Remove-ALPSpaceAsset', 'Set-ALPBudget',
                'Set-ALPFiscalPolicy', 'Set-ALPPolicy', 'Get-ALPAvailableResearch', 
                'Start-ALPResearch', 'Set-ALPMilitaryPosture', 'Get-ALPCrisisOptions', 
                'Resolve-ALPCrisis', 'Select-ALPCrisisOption', 'New-ALPCrisis', 

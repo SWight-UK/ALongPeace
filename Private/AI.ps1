@@ -146,7 +146,6 @@ function Invoke-ALPAIDiplomacy {
         $choices = [System.Collections.Generic.List[string]]::new()
         if ($mine -ge 25 -and $Power.TradeLinks -notcontains $best.Id) { $choices.Add('Trade') }
         if ($mine -ge 20 -and (Get-ALPRandom $Game) -lt 0.3) { $choices.Add('ArmsSale') }
-        if ($mine -ge 20 -and $best.Unrest -ge 50 -and $Game.Tension -gt 40) { $choices.Add('Peacekeeping') }
         if ($mine -ge 30 -and $best.Stability -lt 50) { $choices.Add('Advisors') }
         if ($rivalInf -gt $mine -and $rivals -contains $rivalId) {
             $choices.Add('Covert')
@@ -174,11 +173,9 @@ function Invoke-ALPAISurplus {
     #>
     param([hashtable]$Game, [hashtable]$Power)
     if ($Power.InfluencePoints -lt 80) { return }
-    $debt = Get-ALPDebtRatio $Power
     $options = [System.Collections.Generic.List[object]]::new()
     if ($Power.Approval -lt 60) { $options.Add(@{ Action = 'Propaganda'; Target = $null }) }
     if ($Power.Elite -lt 60) { $options.Add(@{ Action = 'Lobbying'; Target = $null }) }
-    if ($debt -lt 1.0) { $options.Add(@{ Action = 'SpaceProgramme'; Target = $null }) }
     $others = @($Game.Powers.Keys | Sort-Object | Where-Object { $_ -ne $Power.Id })
     $partner = Get-ALPRandomItem $Game $others
     if ($partner) { $options.Add(@{ Action = 'ScienceExchange'; Target = $partner }) }
@@ -227,5 +224,6 @@ function Invoke-ALPAITurn {
     Invoke-ALPAIDiplomacy $Game $Power
     Invoke-ALPAIMilitary $Game $Power
     Invoke-ALPAIDevelopment $Game $Power
+    Invoke-ALPAIOperations $Game $Power
     Invoke-ALPAISurplus $Game $Power
 }
